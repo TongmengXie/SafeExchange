@@ -13,7 +13,7 @@ For hackathon demo purposes, we just fake a tx hash and log the call.
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from .models import StructuredEvent
 
 class NeoClient:
@@ -36,11 +36,11 @@ class NeoClient:
             "timestamp": event.timestamp.isoformat(),
             "summary": event.summary,
             "parties": event.parties,
-            "location": event.location.dict() if event.location else None,
+            "location": event.location.model_dump() if event.location else None,
             "media_urls": event.media_urls,
         }
         raw = json.dumps(payload, sort_keys=True).encode("utf-8")
-        salt = datetime.utcnow().isoformat().encode("utf-8")
+        salt = datetime.now(timezone.utc).isoformat().encode("utf-8")
         digest = hashlib.sha256(raw + salt).hexdigest()
         # In real life, this would be the tx hash returned by Neo.
         print(f"[NeoClient] Simulated write_event with hash={digest}")

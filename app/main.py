@@ -20,11 +20,11 @@ neo_client = NeoClient()
 graph_store = GraphStore()
 
 @app.get("/")
-def read_root():
+async def read_root():
     return {"message": "ProofWeaver API is running"}
 
 @app.post("/submit", response_model=EventOut)
-def submit_event(event: EventIn):
+async def submit_event(event: EventIn):
     structured = structure_event(event)
     tx_hash = neo_client.write_event(structured)
     event_id = graph_store.add_event(structured, tx_hash)
@@ -35,7 +35,7 @@ def submit_event(event: EventIn):
     )
 
 @app.get("/events/{event_id}", response_model=EventOut)
-def get_event(event_id: str):
+async def get_event(event_id: str):
     stored = graph_store.get_event(event_id)
     if stored is None:
         return {"detail": "Event not found"}

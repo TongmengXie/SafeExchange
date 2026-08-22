@@ -1,5 +1,11 @@
 # ProofWeaver
 
+> Moving instances or inspecting the project? Start with
+> [`HANDOFF.md`](HANDOFF.md). The machine-readable file/dependency map is
+> [`artifact-lineage.csv`](artifact-lineage.csv). In particular, the current
+> prototype has **no durable raw-output store**; submitted events live only in
+> process memory.
+
 ProofWeaver is a minimal prototype for an agentic witness / commitment recorder built for the Scoop x Encode AI hackathon.
 
 It lets a user submit an incident or social commitment (voice/text/etc., but here modelled as JSON),
@@ -32,11 +38,8 @@ proofweaver/
 ## Quickstart
 
 ```bash
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-
-uvicorn app.main:app --reload
+uv sync --locked --dev
+uv run uvicorn app.main:app --reload
 ```
 
 Then open: http://127.0.0.1:8000/docs

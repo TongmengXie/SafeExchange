@@ -1,9 +1,13 @@
-from fastapi.testclient import TestClient
+import httpx
+import pytest
 from app.main import app
 
-client = TestClient(app)
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
 
-def test_submit_event():
+@pytest.mark.anyio
+async def test_submit_event():
     payload = {
         "event_type": "accident",
         "raw_text": "I saw Alice hit Bob's car near the station.",
@@ -16,7 +20,9 @@ def test_submit_event():
         "media_urls": []
     }
 
-    resp = client.post("/submit", json=payload)
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        resp = await client.post("/submit", json=payload)
     assert resp.status_code == 200
     data = resp.json()
     assert "event_id" in data
